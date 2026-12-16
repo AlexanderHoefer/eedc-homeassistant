@@ -744,6 +744,37 @@ export default function EnergieFluss({
           })()}
         </g>
 
+        {pvCount > 0 && (() => {
+          const text = `PV ${formatPower(summePv)}`
+          const font = dims.socFontSize - 1
+          const breite = text.length * 0.62 * font + 10
+          const hoehe = font + 5
+          const oben = CY - HAUS_R - 4 - hoehe
+          return (
+            <g data-haus-pv className="cursor-default" data-title={TIP_GESAMTLEISTUNG}>
+              <title>{TIP_GESAMTLEISTUNG}</title>
+              <rect
+                x={CX - breite / 2} y={oben}
+                width={breite} height={hoehe}
+                rx={hoehe / 2}
+                className="fill-white dark:fill-gray-800"
+                fillOpacity={0.92}
+                stroke={KATEGORIE_FARBEN.haushalt}
+                strokeOpacity={0.5}
+                strokeWidth={1}
+              />
+              <text
+                x={CX} y={oben + hoehe / 2 + font * 0.35}
+                textAnchor="middle"
+                style={{ fontSize: `${font}px` }}
+                className="font-semibold fill-gray-700 dark:fill-gray-200"
+              >
+                {text}
+              </text>
+            </g>
+          )
+        })()}
+
         {/* Rückfall ohne PV-Knoten (Nachtrag 5.11.2026): «Solar Soll» als Pille über dem Haus — Form wie der
             «gesamt …»-Chip darunter (weiße Fläche, damit es auf jedem Hintergrund lesbar bleibt), Text und Rand
             lila in den Farben des früheren nackten Soll-Texts je Hintergrund. Eigener Tooltip, deshalb neben

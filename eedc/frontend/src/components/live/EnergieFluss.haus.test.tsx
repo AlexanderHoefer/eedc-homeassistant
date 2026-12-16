@@ -513,6 +513,29 @@ describe('Haus-Kreis — «Rest» und «gesamt» (P-433-1)', () => {
     expect(hausGruppe(container).querySelector('[data-haus-gesamt]')!.textContent).toBe('gesamt 0 W')
   })
 
+  it.each([360, 600, 1150])('zeigt die PV-Summe über dem Haus bei Breite %i', breite => {
+    const { container, unmount } = zeichne({ hg: 'default', breite, komp: [
+      pv(1, 'Süd', 'Süd', 1.2), pv(2, 'West', 'West', 0.8), pv(3, 'Ost', 'Ost', 0.5), NETZ, HAUS,
+    ] })
+    const chip = container.querySelector('[data-haus-pv]')!
+    expect(chip.querySelector('text')?.textContent).toBe('PV 2.500 W')
+    const haus = hausGruppe(container)
+    const kreis = [...haus.querySelectorAll('circle')].find(k => k.getAttribute('stroke-width') === '2')!
+    const rect = chip.querySelector('rect')!
+    expect(Number(rect.getAttribute('y')) + Number(rect.getAttribute('height')))
+      .toBeLessThan(Number(kreis.getAttribute('cy')) - Number(kreis.getAttribute('r')))
+    unmount()
+  })
+
+  it('zeigt auch nachts 0 W und keinen PV-Chip ohne PV-Knoten', () => {
+    const nacht = zeichne({ hg: 'default', komp: [pv(1, 'Süd', 'Süd', 0), pv(2, 'West', 'West', 0), pv(3, 'Ost', 'Ost', 0), NETZ, HAUS] })
+    expect(nacht.container.querySelector('[data-haus-pv] text')?.textContent).toBe('PV 0 W')
+    nacht.unmount()
+    const ohne = zeichne({ hg: 'default', komp: [NETZ, HAUS], soll: 1.2 })
+    expect(ohne.container.querySelector('[data-haus-pv]')).toBeNull()
+    expect(ohne.container.querySelector('[data-solar-soll]')).not.toBeNull()
+  })
+
   it('der Tooltip nennt beide Formeln; ohne Wert nur die des Rests', () => {
     const mit = hausGruppe(zeichneHaus(600, false, 3.1).container).getAttribute('data-title')!
     expect(mit).toContain('Restverbrauch = Gesamtverbrauch − separat erfasste Verbraucher')
